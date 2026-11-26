@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper and the software as below."
+title: "LI-FBWM: Python implementation of LI-FBWM and of alpha-FBWM based on SOCP (without a partition)"
+version: 1.0.0
+license: MIT
+authors:
+  - family-names: Sharma
+    given-names: Vikas V.
+    affiliation: "Institute of Infrastructure, Technology, Research And Management (IITRAM), Ahmedabad, India"
+    email: vikas.sharma.iitram@gmail.com
+  - family-names: Kumar
+    given-names: Mohit
+    affiliation: "Institute of Infrastructure, Technology, Research And Management (IITRAM), Ahmedabad, India"
+# TO BE FILLED IN after the release on Zenodo / the arXiv upload:
+# doi: 10.5281/zenodo.XXXXXXX
+# date-released: 2026-MM-DD
+preferred-citation:
+  type: article
+  title: "An alpha-Cut Based Fuzzy Extension of the Linear Best-Worst Method with Unique Fuzzy Weights"
+  authors:
+    - family-names: Sharma
+      given-names: Vikas V.
+    - family-names: Kumar
+      given-names: Mohit
+  year: 2026
+  # TO BE FILLED IN: arXiv identifier, e.g.  url: "https://arxiv.org/abs/XXXX.XXXXX"
