@@ -12,13 +12,13 @@ Main function
         "violation"   : largest violation of the constraints by the returned weights,
                         evaluated exactly for all alpha in [0, 1] (a quality check, should be < 1e-8).
 
-How it works (Section 4 of the paper)
+How it works (see the paper)
     The model has one constraint |g(alpha)| <= eta for every alpha in [0, 1]. Each g is a convex
-    quadratic function of alpha, so (Theorem 1)
+    quadratic function of alpha, so (reduction to finitely many constraints, proved in the paper)
         g(alpha) <=  eta for all alpha  <=>  g(0) <= eta and g(1) <= eta                 (linear),
         g(alpha) >= -eta for all alpha  <=>  ||(2y, A - C)||_2 <= A + C and B + y >= 0   (second-order cone),
     with A = g(0) + eta, C = g(1) + eta, B = g(0) + eta + c1/2. Hence the model is a second-order
-    cone program (SOCP), solved without a partition of [0, 1].
+    cone program (SOCP), whose constraints hold for all alpha in [0, 1].
     Stage I : min eta                               -> eta*
     Stage II: min sum of (l^2 + 4 m^2 + u^2) / 6    -> the canonical optimal weight set (unique)
               over all weights with eta <= eta* + 1e-12.
@@ -35,7 +35,7 @@ import numpy as np
 from scipy import sparse
 from scipy.optimize import linprog, minimize
 
-# Linguistic scale of the paper (Table 3): value -> TFN (l, m, u)
+# Linguistic scale of the paper: value -> TFN (l, m, u)
 SCALE = {1: (1, 1, 1), 2: (1, 2, 3), 3: (2, 3, 4), 4: (3, 4, 5), 5: (4, 5, 6),
          6: (5, 6, 7), 7: (6, 7, 8), 8: (7, 8, 9), 9: (9, 9, 9)}
 
@@ -98,7 +98,7 @@ def deviation(model, wv):
 
 
 def violation(model, wv, eta):
-    """Largest violation of the constraints of model (20) by (w, eta); exact (no grid of alpha)."""
+    """Largest violation of the constraints of the LI-FBWM model by (w, eta); exact (no grid of alpha)."""
     n = model["n"]
     v = [np.max(deviation(model, wv)) - eta, abs(model["Aeq"] @ wv - 1), -np.min(wv)]
     for q in range(n):
@@ -204,9 +204,9 @@ def _y_for(model, wv, eta):
 
 
 def exact_eta(model, polish=True, w_start=None):
-    """Exact optimal value eta* of model (20) and an optimal weight vector (3n).
+    """Exact optimal value eta* of the LI-FBWM model and an optimal weight vector (3n).
     Candidates: the Clarabel solution, its SLSQP refinement and (if given) the refinement of w_start
-    (e.g. the solution of a coarse partition LP). The candidate with the smallest exact eta_of(w) is
+    (e.g. the solution of the auxiliary nine-level LP, an initial guess only). The candidate with the smallest exact eta_of(w) is
     returned; eta_of(w) is the exact largest deviation of w, so the result is always attained."""
     A, b, cones, N = _conic(model)
     E = model["E"]
@@ -262,24 +262,26 @@ def canonical_exact(model, eta, eps0=EPS0, polish=True, w_feasible=None):
                "violation (eta* + eps0)": violation(model, wv, eta + eps0)}
 
 
-# ============================================================ starting point (partition LP, HiGHS)
-# A coarse partition model (alpha = 0, 1/8, ..., 1) is a linear program. Its solution is only used as
-# an extra starting point for the refinement of Stage I; the reported results come from the SOCP.
-def partition(k):
-    """Uniform partition P_k = {0, 1/(k-1), ..., 1} of [0, 1]."""
+# ============================================================ auxiliary initial guess (LP, HiGHS)
+# An auxiliary linear program imposes the constraints only at the nine levels alpha = 0, 1/8, ..., 1.
+# It is NOT part of LI-FBWM: its solution is only an extra starting point for the refinement of Stage I.
+# The model solved is always the SOCP (constraints for all alpha in [0, 1]), and every candidate is
+# accepted only by its exact deviation over all alpha in [0, 1].
+def alpha_levels(k):
+    """The k equally spaced levels 0, 1/(k-1), ..., 1 used by the auxiliary LP."""
     return np.linspace(0.0, 1.0, k)
 
 
-# ===================================================================== step 1: partition model (LP)
+# ===================================================================== auxiliary LP (initial guess only)
 
 
-def build_partition_model(Ab, Aw, b, w, k, scale=SCALE):
+def build_auxiliary_lp(Ab, Aw, b, w, k, scale=SCALE):
     """
-    Constraints of the partition model (18) for the FPCS (Ab, Aw).
+    Constraints of the auxiliary LP (constraints imposed only at k levels of alpha) for the FPCS (Ab, Aw).
 
     Ab, Aw : Best-to-Others and Others-to-Worst vectors (keys of `scale`, e.g. 1..9)
     b, w   : 0-based indices of the best and the worst criterion
-    k      : number of points of the uniform partition
+    k      : number of equally spaced levels of alpha
     Variables x = (w_1^l, w_1^m, w_1^u, ..., w_n^l, w_n^m, w_n^u, eta).
     Returns (A_ub, b_ub, A_eq, b_eq, N, E) with E the index of eta.
     """
@@ -306,7 +308,7 @@ def build_partition_model(Ab, Aw, b, w, k, scale=SCALE):
         pairs.append((i, w, scale[Aw[i]]))        # w_i / w_w  ~ a_iw
     pairs.append((b, w, scale[Ab[w]]))            # w_b / w_w  ~ a_bw
 
-    for a in partition(k):
+    for a in alpha_levels(k):
         for p, q, (cl, cm, cu) in pairs:
             aL = cl + a * (cm - cl)               # lower end point of the alpha-cut
             aU = cu - a * (cu - cm)               # upper end point of the alpha-cut
@@ -328,8 +330,8 @@ def _lp(c, A, B, Aeq, beq, N):
                    method="highs", options=HIGHS_OPT)
 
 
-def solve_partition_lp(model):
-    """Solve the partition model; return (eta*_P, optimal x of the LP solver)."""
+def solve_auxiliary_lp(model):
+    """Solve the auxiliary LP; return (its optimal value, optimal x of the LP solver)."""
     A, B, Aeq, beq, N, E = model
     c = np.zeros(N); c[E] = 1.0
     r = _lp(c, A, B, Aeq, beq, N)
@@ -353,8 +355,8 @@ def solve_lifbwm(AB, AW, best, worst):
     scale = {t: t for t in AB + AW}          # every TFN is its own key
     model = exact_model(AB, AW, best, worst, scale)
     try:                                     # Stage I, extra starting point
-        mP = build_partition_model(AB, AW, best, worst, 9, scale)
-        _, xP = solve_partition_lp(mP)
+        mP = build_auxiliary_lp(AB, AW, best, worst, 9, scale)
+        _, xP = solve_auxiliary_lp(mP)
         w_lp = np.asarray(xP[:model["E"]], float)
     except Exception:
         w_lp = None

@@ -62,7 +62,7 @@ def parse_value(text):
 
 
 def show_scale():
-    print("\n  Linguistic scale of the paper (Table 3):")
+    print("\n  Linguistic scale of the paper:")
     for k, t in SCALE.items():
         print(f"    {k} = {TERMS[k]:<32s} {t}")
     print("  You may also type an own TFN as  l, m, u   (for example  1.5, 2, 2.5)\n")
@@ -125,7 +125,7 @@ INFO = """
 
 EXAMPLE = """
 ======================================================================
- Example: how to enter the data (Example 1 of the paper)
+ Example: how to enter the data (Example 1 of Ratandhara and Kumar, 2024)
 ======================================================================
  Five criteria c1, ..., c5. The best criterion is c2, the worst is c5.
 
@@ -256,7 +256,7 @@ TEMPLATE_HELP = [
     "   Use 1 to 9 (scale on the sheet 'Scale') or an own TFN written as  l, m, u.",
     "   The best criterion has 1 in column B, the worst criterion has 1 in column C.",
     "5. Save the file and run:   python fuzzy_bwm.py <file name>.xlsx",
-    "The example already filled in is Example 1 of the paper.",
+    "The example already filled in is Example 1 of Ratandhara and Kumar (2024), also used in the paper.",
 ]
 
 
@@ -291,7 +291,7 @@ def write_template(path="input_template.xlsx"):
     sc.column_dimensions["B"].width = 34
     sc.column_dimensions["C"].width = 14
     ex = wb.create_sheet("Example")
-    ex["A1"] = "Example 1 of the paper: how the sheet 'Input' is filled in"; ex["A1"].font = Font(bold=True)
+    ex["A1"] = "Example 1 (Ratandhara and Kumar, 2024): how the sheet 'Input' is filled in"; ex["A1"].font = Font(bold=True)
     lines = [("Method", "Both", "LI-FBWM, " + AL + ", or Both"),
              ("Best criterion", "c2", "the most important criterion"),
              ("Worst criterion", "c5", "the least important criterion"),
@@ -451,9 +451,9 @@ def solve(problem):
         print(f" Optimal value epsilon* = {r['epsilon*']:.7f}")
         print(f" Ranking: {ranking_text(list(r['crisp']), names)}")
         if r["condition holds"]:
-            print(f" epsilon* < a_bw^m = {AB[w][1]:g}: by Theorem 4, the optimal value is attained.")
+            print(f" epsilon* < a_bw^m = {AB[w][1]:g}: by the condition of the paper, the optimal value is attained.")
         else:
-            print(f" WARNING: epsilon* >= a_bw^m = {AB[w][1]:g}; the condition of Theorem 4 does not hold,")
+            print(f" WARNING: epsilon* >= a_bw^m = {AB[w][1]:g}; the condition of the paper does not hold,")
             print(" so these results should be interpreted with care.")
     if "LI-FBWM" in res and AL in res:
         print("\n" + "-" * 70)
@@ -507,7 +507,7 @@ def save_excel(res, path=None):
             row(names[j], float(r["interval"][j, 0]), float(r["interval"][j, 1]), float(r["crisp"][j]), r["rank"][j])
         row("epsilon*", r["epsilon*"]); row("Ranking", ranking_text(list(r["crisp"]), names))
         row("Sum of the crisp weights", float(r["crisp"].sum()))
-        row("Condition of Theorem 4 (epsilon* < a_bw^m)", "holds" if r["condition holds"] else "does NOT hold")
+        row("Condition epsilon* < a_bw^m (optimal value attained)", "holds" if r["condition holds"] else "does NOT hold")
     for col, wd in zip("ABCDEF", (34, 18, 18, 18, 22, 8)):
         ws.column_dimensions[col].width = wd
     wb.save(path)

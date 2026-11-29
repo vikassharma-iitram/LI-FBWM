@@ -1,6 +1,11 @@
 """
 examples.py  -  Examples 1 and 2 of the paper, solved by both methods and compared with the values
-reported in the paper (Tables 6 and 8 and Section 5.2). Run:   python examples.py
+reported in the paper. Run:   python examples.py
+
+Examples 1 and 2 are the benchmark examples of
+    Ratandhara and Kumar (2024), An alpha-cut intervals based Fuzzy Best-Worst Method for
+    Multi-Criteria Decision-Making, Applied Soft Computing 159, 111625, doi:10.1016/j.asoc.2024.111625.
+They are also used in our paper.
 
 At the end, the program prints ALL VALUES AGREE WITH THE PAPER, or lists the values that differ.
 Agreement is checked to the number of decimals printed in the paper.

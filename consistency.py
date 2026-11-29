@@ -1,14 +1,14 @@
 """
 consistency.py  -  consistency check of a fuzzy pairwise comparison system (FPCS).
 
-Input-based consistency ratio CR^I of Guo and Qi (2021), Eq. (15) of the paper:
+Input-based consistency ratio CR^I of Guo and Qi (2021), as defined in the paper:
 
     CR_j^I = | R(a_bj * a_jw) - R(a_bw) | / | R(a_bw * a_bw) - R(a_bw) |,     CR^I = max_j CR_j^I,
 
 where R is the GMIR, * is the multiplication of positive TFNs, (l1, m1, u1) * (l2, m2, u2)
 = (l1 l2, m1 m2, u1 u2), and CR^I = 0 if a_bw = (1, 1, 1).
 
-The FPCS is acceptable if CR^I does not exceed the threshold of Table 4 of the paper
+The FPCS is acceptable if CR^I does not exceed the threshold given in the paper
 (Liang et al. 2020; Guo and Qi 2021). The table is given for the linguistic scale of the paper,
 for R(a_bw) = 3, ..., 9 and n = 3, ..., 9. An FPCS with a_bw = 1 or 2 is regarded as acceptable.
 In all other cases (own TFNs, n > 9) the program reports CR^I but cannot decide.
@@ -19,7 +19,7 @@ Further consistency ratios can be added to this file as new functions.
 MIT License. Copyright (c) 2026 Vikas V. Sharma and Mohit Kumar.
 """
 
-# Thresholds (Table 4 of the paper). Rows: R(a_bw) = 3, ..., 9; columns: n = 3, ..., 9.
+# Thresholds (as given in the paper, from Liang et al. 2020). Rows: R(a_bw) = 3, ..., 9; columns: n = 3, ..., 9.
 THRESHOLDS = {3: [0.1667, 0.1667, 0.1667, 0.1667, 0.1667, 0.1667, 0.1667],
               4: [0.1121, 0.1529, 0.1898, 0.2206, 0.2527, 0.2577, 0.2683],
               5: [0.1354, 0.1994, 0.2306, 0.2546, 0.2716, 0.2844, 0.2960],

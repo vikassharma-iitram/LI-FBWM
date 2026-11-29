@@ -5,7 +5,7 @@ alpha_fbwm.py  -  alpha-FBWM based on SOCP (without a partition).
     of [0, 1]. Here it is solved for every alpha in [0, 1] by second-order cone programs (SOCP).
 
     V. V. Sharma and M. Kumar, "An alpha-Cut Based Fuzzy Extension of the Linear Best-Worst Method
-    with Unique Fuzzy Weights", Section 4.5.
+    with Unique Fuzzy Weights" (section on alpha-FBWM based on SOCP).
 
 Main function
     solve_alpha_fbwm(AB, AW, best, worst)  ->  dictionary with
@@ -13,9 +13,9 @@ Main function
         "interval"        : interval-weights [GLB, LUB] of the GMIR value of every weight over the
                             optimal set (the optimal fuzzy weights of alpha-FBWM are not unique),
         "crisp"           : the averages (GLB + LUB) / 2, the final weights of alpha-FBWM,
-        "condition holds" : True if epsilon* < a_bw^m (Theorem 4: the optimal value is attained).
+        "condition holds" : True if epsilon* < a_bw^m (the condition of the paper under which the optimal value is attained).
 
-How it works (Theorem 4, Lemmas 5 and 6)
+How it works (see the paper)
     For a FIXED epsilon, every ratio constraint |p(alpha)/q(alpha) - a(alpha)| <= epsilon for all alpha in
     [0, 1] is equivalent to two linear constraints and one second-order cone constraint. Hence, whether
     some weights satisfy all constraints is a second-order cone feasibility problem. epsilon* is found by
@@ -219,7 +219,7 @@ def _polish_eps(data, w_start, eps_start, maxiter=200):
 def alpha_fbwm_exact(Ab, Aw, b, w, scale=SCALE, margin=1e-9, return_w=False, hi=10.0):
     """Exact alpha-FBWM: (eps*, GLB, LUB, midpoints) without a partition of [0, 1].
     With return_w=True also the weights w_hi attaining eps* (all lower components > 0 certify,
-    by Theorem 4 (ii), that the optimal value is attained by positive weights)."""
+    by the result of the paper, that the optimal value is attained by positive weights)."""
     data = ratio_rows(Ab, Aw, b, w, scale)
     e, w_hi = eps_star_exact(data, hi=hi)
     P, Q, A, n, N = data
